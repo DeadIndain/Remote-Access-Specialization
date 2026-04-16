@@ -1,0 +1,8 @@
+Port 2222
+ListenAddress 0.0.0.0
+PermitRootLogin no
+PasswordAuthentication yes
+AllowTcpForwarding yes
+X11Forwarding no
+UsePAM yes
+Subsystem sftp /usr/lib/openssh/sftp-server

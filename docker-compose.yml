@@ -1,0 +1,57 @@
+services:
+  attacker:
+    image: kali-desktop:latest
+    container_name: falcon-attacker
+    hostname: kali-attacker
+    command:
+      - /bin/sh
+      - -lc
+      - 'hostname -I | awk ''{print "Attacker IP:", $1}''; exec sleep infinity'
+    tty: true
+    stdin_open: true
+    networks:
+      front_net:
+        ipv4_address: 192.168.10.100
+
+  web:
+    build:
+      context: ./web
+    container_name: falcon-web
+    hostname: web-server
+    ports:
+      - "8080:80"
+    networks:
+      front_net:
+        ipv4_address: 192.168.10.50
+      internal_net:
+        ipv4_address: 10.10.1.50
+
+  dev:
+    build:
+      context: ./dev
+    container_name: falcon-dev
+    hostname: dev-server
+    networks:
+      internal_net:
+        ipv4_address: 10.10.1.100
+
+  db:
+    build:
+      context: ./db
+    container_name: falcon-db
+    hostname: db-server
+    networks:
+      internal_net:
+        ipv4_address: 10.10.1.200
+
+networks:
+  front_net:
+    ipam:
+      config:
+        - subnet: 192.168.10.0/24
+          gateway: 192.168.10.1
+  internal_net:
+    ipam:
+      config:
+        - subnet: 10.10.1.0/24
+          gateway: 10.10.1.1
